@@ -6,6 +6,7 @@ export default function ChatLayout() {
       <Stack.Screen name="client-profile" options={{ headerTitle: 'Client Profile', animation: "slide_from_right" }} />
       <Stack.Screen name="user-profile" options={{ headerTitle: 'User Profile', animation: "slide_from_right" }} />
       <Stack.Screen name="knowledge" options={{headerTitle: "Knowledge Share", animation: "slide_from_left"}} />
+      <Stack.Screen name="seva" options={{ headerTitle: "Kisan Seva Kendra", animation: "slide_from_right" }} />
 
     </Stack>
   );

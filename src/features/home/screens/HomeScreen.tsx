@@ -25,6 +25,7 @@ import WeatherCard from '../components/WeatherCard';
 import useFeaturedKnowledge from '../hooks/useFeaturedKnowledge';
 import useNews from '../hooks/useNews';
 import type { FeaturedPostResponse } from '../types/types';
+import SevaEntryCard from '@/features/seva-kendra/components/SevaEntryCard';
 
 export default function HomeScreen() {
   const { t } = useTranslation('common');
@@ -70,6 +71,8 @@ export default function HomeScreen() {
                 <WeatherCard weather={weather} />
               ) : null}
             </View>
+
+            <View className="mt-6"><SevaEntryCard /></View>
 
             <SectionHeading
               title={t('home.communityKnowledge')}
