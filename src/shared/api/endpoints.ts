@@ -165,4 +165,23 @@ export const endPoints = {
       method: "POST",
     },
   },
+
+  CONVERSATIONS: {
+    LIST: {
+      url: "/conversations",
+      method: "GET",
+    },
+    CREATE: {
+      url: "/conversations",
+      method: "POST",
+    },
+    MESSAGES: {
+      url: "/conversations/:id/messages",
+      method: "GET",
+    },
+    SEND: {
+      url: "/conversations/:id/messages",
+      method: "POST",
+    },
+  },
 };
