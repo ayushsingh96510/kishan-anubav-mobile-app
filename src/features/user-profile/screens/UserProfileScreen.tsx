@@ -1,5 +1,6 @@
 import { Colors, Spacing, Typography } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { router } from 'expo-router';
 import { AlertTriangle, Inbox } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -28,8 +29,6 @@ export default function UserProfileScreen() {
   const { user, isLoading, error, posts, isLoadingPosts, userId } = useUserProfile();
   const followMutation = useFollowToggle(userId);
   const [activeTab, setActiveTab] = useState<'grid' | 'reels' | 'tags'>('grid');
-
-  console.log("Another User Profile Data is: ", user);
 
   if (isLoading) {
     return (
@@ -60,6 +59,13 @@ export default function UserProfileScreen() {
   const avatarUri = user.avatar?.trim() ?? '';
   const displayName = user.fullName?.trim() || user.name?.trim() || '';
 
+  const openConnections = (type: 'followers' | 'following') => {
+    router.push({
+      pathname: '/(private)/(stack)/connections',
+      params: { id: user.id, type },
+    });
+  };
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <UserProfileHeader username={user.username} />
@@ -77,6 +83,8 @@ export default function UserProfileScreen() {
               postsCount={user.postsCount}
               followersCount={user.followersCount}
               followingCount={user.followingCount}
+              onFollowersPress={() => openConnections('followers')}
+              onFollowingPress={() => openConnections('following')}
             />
 
             <UserProfileBio

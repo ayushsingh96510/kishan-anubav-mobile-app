@@ -76,6 +76,16 @@ export const endPoints = {
       url: "/users/:id/follow",
       method: "DELETE",
     },
+
+    FOLLOWERS: {
+      url: "/users/:id/followers",
+      method: "GET",
+    },
+
+    FOLLOWING: {
+      url: "/users/:id/following",
+      method: "GET",
+    },
   },
 
   POSTS: {

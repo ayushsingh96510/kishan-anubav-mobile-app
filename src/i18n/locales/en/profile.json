@@ -7,5 +7,11 @@
   "noPosts": "No Posts",
   "noPostsMessage": "You haven't made any posts yet. Start sharing your knowledge and experiences with the community!",
   "settings": "Settings",
-  "bioEmpty": "Share a little about yourself"
+  "bioEmpty": "Share a little about yourself",
+  "noFollowers": "No followers yet",
+  "noFollowersMessage": "When people follow you, they will appear here.",
+  "noFollowing": "Not following anyone yet",
+  "noFollowingMessage": "Follow farmers and experts to see them here.",
+  "connectionsError": "Could not load this list",
+  "retry": "Retry"
 }

@@ -3,7 +3,7 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { Image } from 'expo-image';
 import { Camera } from 'lucide-react-native';
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 type AppTheme = typeof Colors.light;
@@ -14,9 +14,19 @@ interface UserProfileStatsProps {
   postsCount: number;
   followersCount: number;
   followingCount: number;
+  onFollowersPress?: () => void;
+  onFollowingPress?: () => void;
 }
 
-const UserProfileStats = ({ avatarUri, name, postsCount, followersCount, followingCount }: UserProfileStatsProps) => {
+const UserProfileStats = ({
+  avatarUri,
+  name,
+  postsCount,
+  followersCount,
+  followingCount,
+  onFollowersPress,
+  onFollowingPress,
+}: UserProfileStatsProps) => {
   const { t } = useTranslation(['common', 'profile']);
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme ?? 'light'] as AppTheme;
@@ -41,14 +51,28 @@ const UserProfileStats = ({ avatarUri, name, postsCount, followersCount, followi
             <Text style={styles.statNumber}>{postsCount}</Text>
             <Text style={styles.statLabel}>{t('profile:posts', { defaultValue: 'Posts' })}</Text>
           </View>
-          <View style={styles.statItem}>
+          <Pressable
+            style={styles.statItem}
+            onPress={onFollowersPress}
+            disabled={!onFollowersPress}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`${followersCount} ${t('profile:followers', { defaultValue: 'Followers' })}`}
+          >
             <Text style={styles.statNumber}>{followersCount}</Text>
             <Text style={styles.statLabel}>{t('profile:followers', { defaultValue: 'Followers' })}</Text>
-          </View>
-          <View style={styles.statItem}>
+          </Pressable>
+          <Pressable
+            style={styles.statItem}
+            onPress={onFollowingPress}
+            disabled={!onFollowingPress}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`${followingCount} ${t('profile:following', { defaultValue: 'Following' })}`}
+          >
             <Text style={styles.statNumber}>{followingCount}</Text>
             <Text style={styles.statLabel}>{t('profile:following', { defaultValue: 'Following' })}</Text>
-          </View>
+          </Pressable>
         </View>
       </View>
     </View>

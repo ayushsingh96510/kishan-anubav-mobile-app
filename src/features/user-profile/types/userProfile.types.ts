@@ -24,3 +24,34 @@ export interface UserProfileApiResponse {
     user: UserProfileData;
   };
 }
+
+export type ConnectionType = 'followers' | 'following';
+
+export interface ConnectionUser {
+  id: string;
+  fullName: string | null;
+  username: string | null;
+  avatar: string | null;
+  bio: string | null;
+  isFollowing: boolean;
+}
+
+export interface ConnectionsPage {
+  items: ConnectionUser[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface ConnectionsApiResponse {
+  success: boolean;
+  statusCode: number;
+  message: string;
+  data: {
+    followers?: ConnectionUser[];
+    following?: ConnectionUser[];
+    total: number;
+    page: number;
+    limit: number;
+  };
+}

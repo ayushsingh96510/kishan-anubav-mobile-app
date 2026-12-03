@@ -11,9 +11,23 @@ type AppTheme = typeof Colors.light;
 
 interface ProfileStatsProps {
   onPickAvatar: () => void;
+  postsCount?: number;
+  followersCount?: number;
+  followingCount?: number;
+  onFollowersPress?: () => void;
+  onFollowingPress?: () => void;
 }
 
-const ProfileStats = ({ onPickAvatar }: ProfileStatsProps) => {
+const formatCount = (value?: number) => (typeof value === 'number' ? String(value) : '—');
+
+const ProfileStats = ({
+  onPickAvatar,
+  postsCount,
+  followersCount,
+  followingCount,
+  onFollowersPress,
+  onFollowingPress,
+}: ProfileStatsProps) => {
   const { t } = useTranslation('common');
   const colorScheme = useColorScheme();
   const user = useAuthStore((state) => state.user);
@@ -44,17 +58,31 @@ const ProfileStats = ({ onPickAvatar }: ProfileStatsProps) => {
         <View style={styles.statsRow}>
 
           <View style={styles.statItem}>
-            <Text style={styles.statNumber}>0</Text>
+            <Text style={styles.statNumber}>{formatCount(postsCount)}</Text>
             <Text style={styles.statLabel}>{t('profile:posts')}</Text>
           </View>
-          <View style={styles.statItem}>
-            <Text style={styles.statNumber}>0</Text>
+          <Pressable
+            style={styles.statItem}
+            onPress={onFollowersPress}
+            disabled={!onFollowersPress}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`${formatCount(followersCount)} ${t('profile:followers')}`}
+          >
+            <Text style={styles.statNumber}>{formatCount(followersCount)}</Text>
             <Text style={styles.statLabel}>{t('profile:followers')}</Text>
-          </View>
-          <View style={styles.statItem}>
-            <Text style={styles.statNumber}>0</Text>
+          </Pressable>
+          <Pressable
+            style={styles.statItem}
+            onPress={onFollowingPress}
+            disabled={!onFollowingPress}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`${formatCount(followingCount)} ${t('profile:following')}`}
+          >
+            <Text style={styles.statNumber}>{formatCount(followingCount)}</Text>
             <Text style={styles.statLabel}>{t('profile:following')}</Text>
-          </View>
+          </Pressable>
         </View>
       </View>
     </View>
