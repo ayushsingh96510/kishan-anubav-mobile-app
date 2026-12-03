@@ -7,12 +7,11 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useAuthStore } from '@/features/auth/store/auth.store';
+import { clearAuthenticatedSession } from '@/shared/api';
 import LogoutButton from '@/features/settings/components/LogoutButton';
 import SectionDivider from '@/features/settings/components/SectionDivider';
 import SectionHeader from '@/features/settings/components/SectionHeader';
 import SettingItem from '@/features/settings/components/SettingItem';
-import * as SecureStore from "expo-secure-store";
 
 export default function SettingsScreen() {
   const { t } = useTranslation('common');
@@ -20,11 +19,9 @@ export default function SettingsScreen() {
   const isDark = colorScheme === 'dark';
   const theme = isDark ? Colors.dark : Colors.light;
   const [curretLanguage, setCurrentLanguage] = React.useState(i18n.language);
-  const {logout} = useAuthStore();
 
   const handleLogout = async () => {
-    await SecureStore.deleteItemAsync("refreshToken");
-    logout();
+    await clearAuthenticatedSession();
     Alert.alert(t('settings.loggedOut'), t('settings.loggedOutMessage'));
   };
 

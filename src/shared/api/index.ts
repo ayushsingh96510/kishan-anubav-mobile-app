@@ -1,6 +1,19 @@
-import api, { nodeApi } from "./axios";
+import api, {
+  clearAuthenticatedSession,
+  nodeApi,
+  refreshAccessToken,
+  subscribeToSessionLogout,
+  subscribeToTokenRefresh,
+} from "./axios";
 import { endPoints } from "./endpoints";
 
-
-export { api, endPoints, nodeApi };
+export {
+  api,
+  clearAuthenticatedSession,
+  endPoints,
+  nodeApi,
+  refreshAccessToken,
+  subscribeToSessionLogout,
+  subscribeToTokenRefresh,
+};
 
