@@ -1,6 +1,8 @@
 {
   "title": "Profile",
   "editProfile": "Edit Profile",
+  "shareProfile": "Share Profile",
+  "discoverPeople": "Discover people",
   "posts": "Posts",
   "followers": "Followers",
   "following": "Following",
@@ -13,5 +15,15 @@
   "noFollowing": "Not following anyone yet",
   "noFollowingMessage": "Follow farmers and experts to see them here.",
   "connectionsError": "Could not load this list",
-  "retry": "Retry"
+  "retry": "Retry",
+  "follow": "Follow",
+  "followingAction": "Following",
+  "message": "Message",
+  "share": "Share",
+  "unfollowTitle": "Unfollow",
+  "unfollowConfirm": "Unfollow",
+  "unfollowPrompt": "Unfollow @{{username}}?",
+  "unfollowGenericPrompt": "Unfollow this user?",
+  "cancel": "Cancel",
+  "messageErrorTitle": "Unable to Message"
 }

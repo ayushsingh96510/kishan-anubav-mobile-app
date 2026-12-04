@@ -1,6 +1,8 @@
 {
   "title": "प्रोफ़ाइल",
   "editProfile": "प्रोफ़ाइल संपादित करें",
+  "shareProfile": "प्रोफ़ाइल साझा करें",
+  "discoverPeople": "लोग खोजें",
   "posts": "पोस्ट",
   "followers": "फ़ॉलोअर्स",
   "following": "फ़ॉलोइंग",
@@ -13,5 +15,15 @@
   "noFollowing": "अभी किसी को फ़ॉलो नहीं कर रहे",
   "noFollowingMessage": "किसानों और विशेषज्ञों को फ़ॉलो करें, वे यहाँ दिखाई देंगे।",
   "connectionsError": "यह सूची लोड नहीं हो सकी",
-  "retry": "फिर कोशिश करें"
+  "retry": "फिर कोशिश करें",
+  "follow": "फ़ॉलो करें",
+  "followingAction": "फ़ॉलो कर रहे हैं",
+  "message": "संदेश भेजें",
+  "share": "शेयर करें",
+  "unfollowTitle": "अनफ़ॉलो करें",
+  "unfollowConfirm": "अनफ़ॉलो करें",
+  "unfollowPrompt": "@{{username}} को अनफ़ॉलो करें?",
+  "unfollowGenericPrompt": "इस उपयोगकर्ता को अनफ़ॉलो करें?",
+  "cancel": "रद्द करें",
+  "messageErrorTitle": "संदेश नहीं भेजा जा सकता"
 }

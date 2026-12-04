@@ -1,10 +1,10 @@
 import { Colors, Spacing, Typography } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useCreateConversation } from '@/features/messages';
 import { router } from 'expo-router';
 import { AlertTriangle, Inbox } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import PostCard from '@/features/profile/components/PostCard';
@@ -22,12 +22,12 @@ type AppTheme = typeof Colors.light;
 
 export default function UserProfileScreen() {
   const { t } = useTranslation('profile');
-  const colorScheme = useColorScheme();
-  const theme = Colors[colorScheme ?? 'light'] as AppTheme;
+  const theme = Colors.light;
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const { user, isLoading, error, posts, isLoadingPosts, userId } = useUserProfile();
   const followMutation = useFollowToggle(userId);
+  const createConversationMutation = useCreateConversation();
   const [activeTab, setActiveTab] = useState<'grid' | 'reels' | 'tags'>('grid');
 
   if (isLoading) {
@@ -66,6 +66,31 @@ export default function UserProfileScreen() {
     });
   };
 
+  const handleMessage = async () => {
+    if (createConversationMutation.isPending) {
+      return;
+    }
+
+    try {
+      const conversation = await createConversationMutation.mutateAsync(user.id);
+      router.push({
+        pathname: '/(private)/(stack)/messages/[id]',
+        params: {
+          id: conversation.id,
+          name: displayName || user.username || '',
+          username: user.username ?? '',
+          avatar: avatarUri,
+        },
+      });
+    } catch (err) {
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : t('messages:startConversationError');
+      Alert.alert(t('messageErrorTitle'), message);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <UserProfileHeader username={user.username} />
@@ -96,6 +121,8 @@ export default function UserProfileScreen() {
               isFollowing={user.isFollowing}
               username={user.username}
               onFollow={() => followMutation.mutate(user.isFollowing)}
+              onMessage={() => void handleMessage()}
+              isMessagingLoading={createConversationMutation.isPending}
             />
 
             <ProfileTabs
