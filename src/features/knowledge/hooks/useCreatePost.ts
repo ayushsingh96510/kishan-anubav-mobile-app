@@ -1,9 +1,20 @@
 // app/knowledge/_components/hooks/useCreatePost.ts
-import { ImagePickerService } from '@/services/camera.service';
+import { type CapturedPhotoResult, ImagePickerService } from '@/services/camera.service';
+import type { ImagePickerAsset } from 'expo-image-picker';
 import { useCallback, useRef, useState } from 'react';
+import { Alert } from 'react-native';
 import { PickerSource, PostFormData, PostImage } from '../types/knowledge.types';
 
 const generateId = () => Math.random().toString(36).substring(2, 9);
+
+const toPostImage = (image: ImagePickerAsset | CapturedPhotoResult): PostImage => ({
+  id: generateId(),
+  uri: image.uri,
+  width: image.width,
+  height: image.height,
+  mime: image.mimeType === 'image/jpg' ? 'image/jpeg' : image.mimeType || 'image/jpeg',
+  size: image.fileSize,
+});
 
 export const useCreatePost = (
   maxImages: number = 5,
@@ -15,6 +26,7 @@ export const useCreatePost = (
   const [images, setImages] = useState<PostImage[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPickerSheet, setShowPickerSheet] = useState(false);
+  const [showCameraModal, setShowCameraModal] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const titleRef = useRef<string>(title);
@@ -48,8 +60,13 @@ export const useCreatePost = (
     
     if (images.length >= maxImages) return;
 
+    if (source === 'camera') {
+      setShowCameraModal(true);
+      return;
+    }
+
     try {
-      const image = source === 'camera'  ? await ImagePickerService.pickFromCamera() : await ImagePickerService.pickFromGallery();
+      const image = await ImagePickerService.pickFromGallery();
       
       console.log('Picking image from:', source);
       console.log('Picking image:', image);
@@ -71,22 +88,21 @@ export const useCreatePost = (
       
       if (!image) return;
 
-      const newImage: PostImage = {
-        id: generateId(),
-        uri: image.uri,
-        width: image.width,
-        height: image.height,
-        mime: image.mimeType || 'image/jpeg',
-        size: image.fileSize,
-      };
+      const newImage = toPostImage(image);
 
-      setImages(prev => [...prev, newImage]);
+      setImages(prev => (prev.length >= maxImages ? prev : [...prev, newImage]));
     } catch (err: any) {
       if (err.code !== 'E_PICKER_CANCELLED') {
         console.error('Image picker error:', err);
+        Alert.alert('Image Error', err?.message || 'Could not select image.');
       }
     }
   }, [images.length, maxImages]);
+
+  const handleCameraCapture = useCallback((photo: CapturedPhotoResult) => {
+    setShowCameraModal(false);
+    setImages(prev => (prev.length >= maxImages ? prev : [...prev, toPostImage(photo)]));
+  }, [maxImages]);
 
   const removeImage = useCallback((id: string) => {
     setImages(prev => prev.filter(img => img.id !== id));
@@ -134,11 +150,14 @@ export const useCreatePost = (
     isSubmitting,
     showPickerSheet,
     setShowPickerSheet,
+    showCameraModal,
+    setShowCameraModal,
     errors,
     isValid,
     
     // Actions
     pickImage,
+    handleCameraCapture,
     removeImage,
     reorderImages,
     submit,

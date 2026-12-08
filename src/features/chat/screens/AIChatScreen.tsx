@@ -1,4 +1,5 @@
 import { MessageBubble } from '@/components';
+import InAppCameraModal, { type CapturedPhotoResult } from '@/components/camera/InAppCameraModal';
 import Logo from '@/components/logo';
 import { Colors } from '@/constants/theme';
 import ChatBottomBar from '@/features/voice/components/bottom-bar/ChatBottomBar';
@@ -44,6 +45,7 @@ export default function AIChatScreen() {
   const [uiMessages, setUiMessages] = useState<ChatMessage[]>([]); // messages formatted for UI (with states like 'thinking', 'listening' etc)
   const [isGenerating, setIsGenerating] = useState(false);
   const [showMoreInputBox, setShowMoreInputBox] = useState<boolean>(false);
+  const [showCameraModal, setShowCameraModal] = useState<boolean>(false);
   const { activeChatIdState, setActiveChatId } = useChatStore();
 
 
@@ -308,28 +310,11 @@ export default function AIChatScreen() {
 
   };
 
-  const handleImageUpload = async (option: string) => {
-
+  const uploadSelectedImage = async (imageUri: string, mimeType?: string) => {
     if (isGenerating) return;
-    setShowMoreInputBox(false);
-
-    if (!option) return;
-
-    let asset;
-    try {
-      asset = option === "camera"
-        ? await ImagePickerService.pickFromCamera()
-        : await ImagePickerService.pickFromGallery();
-    } catch (err: any) {
-      Alert.alert(t('permissionDenied'), err.message);
-      return;
-    }
-
-    if (!asset) return;
 
     setIsGenerating(true);
 
-    const imageUri = asset.uri;
     const userImageMessageId = crypto.randomUUID();
     const thinkingMessageId = crypto.randomUUID();
     const aiReplyMessageId = crypto.randomUUID();
@@ -337,7 +322,8 @@ export default function AIChatScreen() {
     let fullAnswer = '';
     let displayedAnswer = '';
     let isStreamComplete = false;
-    let currentChatId = activeChatIdState;
+    let hasRequestedStream = false;
+    let currentChatId = useChatStore.getState().activeChatIdState ?? activeChatIdState;
 
     addUiMessage({
       id: userImageMessageId,
@@ -351,25 +337,6 @@ export default function AIChatScreen() {
       role: 'ai',
       type: 'uploading',
       uploadType: 'image',
-    });
-
-    const res = await analyzeImage(imageUri);
-
-    if (!res.success || !res.question_text) {
-      Alert.alert(t('chat.imageAnalysisFailed'), res.message || t('chat.couldNotAnalyze'));
-      removeUiMessage(thinkingMessageId);
-      removeUiMessage(userImageMessageId);
-      setIsGenerating(false);
-      return;
-    }
-
-    console.log('Image analysis result:', res.question_text);
-    const questionText = res.question_text;
-
-    replaceUiMessage(thinkingMessageId, {
-      id: thinkingMessageId,
-      role: 'ai',
-      type: 'thinking',
     });
 
     const completeChatFlow = async () => {
@@ -430,11 +397,31 @@ export default function AIChatScreen() {
     };
 
     try {
+      const res = await analyzeImage(imageUri, mimeType);
+
+      if (!res.success || !res.question_text) {
+        Alert.alert(t('chat.imageAnalysisFailed'), res.message || t('chat.couldNotAnalyze'));
+        removeUiMessage(thinkingMessageId);
+        removeUiMessage(userImageMessageId);
+        setIsGenerating(false);
+        return;
+      }
+
+      console.log('Image analysis result:', res.question_text);
+      const questionText = res.question_text;
+
+      replaceUiMessage(thinkingMessageId, {
+        id: thinkingMessageId,
+        role: 'ai',
+        type: 'thinking',
+      });
+
       if (!currentChatId) {
         currentChatId = await createChat({ title: "Image Analysis" });
         setActiveChatId(currentChatId);
       }
 
+      hasRequestedStream = true;
       await askQuestionStream(questionText, currentChatId, {
         async onMetadata(data) {
           replaceUiMessage(userImageMessageId, {
@@ -483,6 +470,12 @@ export default function AIChatScreen() {
         }
       });
 
+      if (!isStreamComplete) {
+        if (!hasCreatedAiReply) {
+          removeUiMessage(thinkingMessageId);
+        }
+        setIsGenerating(false);
+      }
     } catch (error) {
       console.log('error inside image send flow', error);
       if (typingTimerRef.current) {
@@ -493,7 +486,35 @@ export default function AIChatScreen() {
       removeUiMessage(userImageMessageId);
       removeUiMessage(aiReplyMessageId);
       setIsGenerating(false);
+      if (!hasRequestedStream) {
+        Alert.alert(t('chat.imageAnalysisFailed'), t('chat.couldNotAnalyze'));
+      }
     }
+  };
+
+  const handleImageUpload = async (option: string) => {
+
+    if (isGenerating) return;
+    setShowMoreInputBox(false);
+
+    if (!option) return;
+
+    if (option === "camera") {
+      setShowCameraModal(true);
+      return;
+    }
+
+    let asset;
+    try {
+      asset = await ImagePickerService.pickFromGallery();
+    } catch (err: any) {
+      Alert.alert(t('permissionDenied'), err?.message || t('chat.couldNotAnalyze'));
+      return;
+    }
+
+    if (!asset?.uri) return;
+
+    await uploadSelectedImage(asset.uri, asset.mimeType ?? undefined);
   };
 
   const closeAudioComposer = () => {
@@ -822,6 +843,13 @@ export default function AIChatScreen() {
             onCloseSession={handleCloseSession}
           />
 
+          {showMoreInputBox && (
+            <Pressable
+              style={[StyleSheet.absoluteFill]}
+              onPress={() => setShowMoreInputBox(false)}
+            />
+          )}
+
           <ChatInputMoreItems
             open={showMoreInputBox}
             onClose={handleMoreInputBox}
@@ -830,13 +858,6 @@ export default function AIChatScreen() {
             onGalleryPress={() => handleImageUpload('gallery')}
             onCameraPress={() => handleImageUpload('camera')}
           />
-
-          {showMoreInputBox &&
-            <Pressable
-              style={[StyleSheet.absoluteFill]}
-              onPress={() => setShowMoreInputBox(false)}
-            />
-          }
 
           <VoiceSessionController
             session={sessionData}
@@ -852,6 +873,15 @@ export default function AIChatScreen() {
       </KeyboardAvoidingView>
 
       <ChatHistorySheet ref={sideSheetRef} />
+
+      <InAppCameraModal
+        visible={showCameraModal}
+        onClose={() => setShowCameraModal(false)}
+        onConfirm={(photo: CapturedPhotoResult) => {
+          setShowCameraModal(false);
+          void uploadSelectedImage(photo.uri, photo.mimeType);
+        }}
+      />
 
 
 
