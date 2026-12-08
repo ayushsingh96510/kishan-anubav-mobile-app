@@ -27,7 +27,7 @@ const ProfileHeader = ({ username }: ProfileHeaderProps) => {
         <View style={styles.usernameHeader}>
           <AtSign size={16} color={theme.text} />
           <Text style={styles.usernameHeaderText}>{username.trim()}</Text>
-          <ChevronRight size={16} color={theme.text} style={{ transform: [{ rotate: '90deg' }] }} />
+          {/* <ChevronRight size={16} color={theme.text} style={{ transform: [{ rotate: '90deg' }] }} /> */}
         </View>
       ) : <View />}
       <View style={styles.topBarRight}>

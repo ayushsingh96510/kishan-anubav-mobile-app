@@ -1,5 +1,7 @@
 import { Colors, Spacing, Typography } from '@/constants/theme';
+import { useAuthStore } from '@/features/auth/store/auth.store';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { router } from 'expo-router';
 import { Inbox } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +15,7 @@ import ProfileHeader from '../components/ProfileHeader';
 import ProfileStats from '../components/ProfileStats';
 import ProfileTabs from '../components/ProfileTabs';
 import EditProfileModal from '../components/edit/EditProfileModal';
+import { useOwnProfileStats } from '../hooks/useOwnProfileStats';
 import usePostDataFetcher from '../hooks/usePostFetcher';
 import { useProfileForm } from '../hooks/useProfileForm';
 
@@ -26,9 +29,19 @@ export default function ProfileScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const { data: postsData } = usePostDataFetcher();
+  const { data: stats } = useOwnProfileStats();
+  const user = useAuthStore((state) => state.user);
 
   const posts = postsData?.data?.posts ?? [];
   const isLoading = !postsData;
+
+  const openConnections = (type: 'followers' | 'following') => {
+    if (!user?.id) return;
+    router.push({
+      pathname: '/(private)/(stack)/connections',
+      params: { id: user.id, type },
+    });
+  };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -45,6 +58,11 @@ export default function ProfileScreen() {
           <>
             <ProfileStats
               onPickAvatar={profileForm.onPickAvatar}
+              postsCount={stats?.postsCount ?? user?.postsCount}
+              followersCount={stats?.followersCount ?? user?.followersCount}
+              followingCount={stats?.followingCount ?? user?.followingCount}
+              onFollowersPress={() => openConnections('followers')}
+              onFollowingPress={() => openConnections('following')}
             />
 
             <ProfileBio

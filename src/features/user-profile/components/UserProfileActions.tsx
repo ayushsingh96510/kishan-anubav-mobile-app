@@ -1,10 +1,18 @@
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { MessageCircle, Share2, UserCheck, UserPlus } from 'lucide-react-native';
-import React, { useCallback, useMemo } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FontFamily } from '@/constants/fonts';
+import { Share2 } from 'lucide-react-native';
+import React, { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  ActivityIndicator,
+  Alert,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
-type AppTheme = typeof Colors.light;
+const theme = Colors.light;
 
 interface UserProfileActionsProps {
   isFollowing: boolean;
@@ -12,123 +20,148 @@ interface UserProfileActionsProps {
   onFollow?: () => void;
   onMessage?: () => void;
   onShare?: () => void;
+  isMessagingLoading?: boolean;
 }
 
-const UserProfileActions = ({ isFollowing, username, onFollow, onMessage, onShare }: UserProfileActionsProps) => {
-  const colorScheme = useColorScheme();
-  const theme = Colors[colorScheme ?? 'light'] as AppTheme;
-  const styles = useMemo(() => createStyles(theme), [theme]);
-
-  console.log('UserProfileActions props:', { isFollowing, username });
+const UserProfileActions = ({
+  isFollowing,
+  username,
+  onFollow,
+  onMessage,
+  onShare,
+  isMessagingLoading = false,
+}: UserProfileActionsProps) => {
+  const { t } = useTranslation('profile');
 
   const handleFollowPress = useCallback(() => {
     if (isFollowing) {
       Alert.alert(
-        'Unfollow',
-        username ? `Unfollow @${username}?` : 'Unfollow this user?',
+        t('unfollowTitle'),
+        username ? t('unfollowPrompt', { username }) : t('unfollowGenericPrompt'),
         [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Unfollow', style: 'destructive', onPress: onFollow },
+          { text: t('cancel'), style: 'cancel' },
+          { text: t('unfollowConfirm'), style: 'destructive', onPress: onFollow },
         ],
       );
     } else {
       onFollow?.();
     }
-  }, [isFollowing, username, onFollow]);
+  }, [isFollowing, username, onFollow, t]);
+
+  const messageDisabled = !onMessage || isMessagingLoading;
 
   return (
     <View style={styles.actionButtonsRow}>
-      <Pressable
+      <TouchableOpacity
         style={[styles.followButton, isFollowing && styles.followingButton]}
+        activeOpacity={0.8}
         onPress={handleFollowPress}
         accessibilityRole="button"
+        accessibilityLabel={isFollowing ? t('followingAction') : t('follow')}
       >
-        {isFollowing ? (
-          <UserCheck size={18} color={theme.text} />
-        ) : (
-          <UserPlus size={18} color={theme.onPrimary} />
-        )}
-        <Text style={[styles.followButtonText, isFollowing && styles.followingButtonText]}>
-          {isFollowing ? 'Following' : 'Follow'}
+        <Text
+          style={[styles.followButtonText, isFollowing && styles.followingButtonText]}
+          numberOfLines={1}
+        >
+          {isFollowing ? t('followingAction') : t('follow')}
         </Text>
-      </Pressable>
-      <Pressable
-        style={styles.secondaryButton}
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[styles.secondaryButton, messageDisabled && styles.disabledButton]}
+        activeOpacity={0.8}
         onPress={onMessage}
+        disabled={messageDisabled}
         accessibilityRole="button"
+        accessibilityLabel={t('message')}
       >
-        <MessageCircle size={18} color={theme.text} />
-        <Text style={styles.secondaryButtonText}>Message</Text>
-      </Pressable>
-      <Pressable
+        {isMessagingLoading ? (
+          <ActivityIndicator size="small" color={theme.primary} />
+        ) : (
+          <Text style={styles.secondaryButtonText} numberOfLines={1}>
+            {t('message')}
+          </Text>
+        )}
+      </TouchableOpacity>
+
+      <TouchableOpacity
         style={styles.iconButton}
+        activeOpacity={0.8}
         onPress={onShare}
+        disabled={!onShare}
         accessibilityRole="button"
+        accessibilityLabel={t('share')}
       >
         <Share2 size={18} color={theme.text} />
-      </Pressable>
+      </TouchableOpacity>
     </View>
   );
 };
 
-const createStyles = (theme: AppTheme) =>
-  StyleSheet.create({
-    actionButtonsRow: {
-      flexDirection: 'row',
-      paddingHorizontal: Spacing.lg,
-      gap: Spacing.sm,
-      marginBottom: Spacing.md,
-    },
-    followButton: {
-      flex: 1,
-      backgroundColor: theme.primary,
-      paddingVertical: 8,
-      borderRadius: Radius.md,
-      alignItems: 'center',
-      justifyContent: 'center',
-      flexDirection: 'row',
-      gap: 6,
-    },
-    followButtonText: {
-      color: theme.onPrimary,
-      fontSize: Typography.bodyMedium.fontSize,
-      fontWeight: '600',
-    },
-    followingButton: {
-      backgroundColor: theme.surfaceContainerLow,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: theme.borderLight,
-    },
-    followingButtonText: {
-      color: theme.text,
-    },
-    secondaryButton: {
-      flex: 1,
-      backgroundColor: theme.surfaceContainerLow,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: theme.borderLight,
-      paddingVertical: 8,
-      borderRadius: Radius.md,
-      alignItems: 'center',
-      justifyContent: 'center',
-      flexDirection: 'row',
-      gap: 6,
-    },
-    secondaryButtonText: {
-      color: theme.text,
-      fontSize: Typography.bodyMedium.fontSize,
-      fontWeight: '600',
-    },
-    iconButton: {
-      width: 36,
-      height: 36,
-      backgroundColor: theme.surfaceContainerLow,
-      borderRadius: Radius.md,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: theme.borderLight,
-    },
-  });
+const styles = StyleSheet.create({
+  actionButtonsRow: {
+    flexDirection: 'row',
+    paddingHorizontal: Spacing.lg,
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
+  },
+  followButton: {
+    flex: 1,
+    minHeight: 42,
+    backgroundColor: theme.primary,
+    paddingHorizontal: Spacing.md,
+    borderRadius: Radius.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: 6,
+  },
+  followButtonText: {
+    color: theme.onPrimary,
+    fontSize: Typography.bodyMedium.fontSize,
+    fontFamily: FontFamily.bold,
+    flexShrink: 1,
+  },
+  followingButton: {
+    backgroundColor: theme.surfaceContainerLow,
+    borderWidth: 1,
+    borderColor: theme.borderLight,
+  },
+  followingButtonText: {
+    color: theme.text,
+  },
+  secondaryButton: {
+    flex: 1,
+    minHeight: 42,
+    backgroundColor: theme.surfaceContainerLow,
+    borderWidth: 1,
+    borderColor: theme.borderLight,
+    paddingHorizontal: Spacing.md,
+    borderRadius: Radius.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: 6,
+  },
+  secondaryButtonText: {
+    color: theme.text,
+    fontSize: Typography.bodyMedium.fontSize,
+    fontFamily: FontFamily.bold,
+    flexShrink: 1,
+  },
+  iconButton: {
+    width: 42,
+    height: 42,
+    backgroundColor: theme.surfaceContainerLow,
+    borderRadius: Radius.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: theme.borderLight,
+  },
+  disabledButton: {
+    opacity: 0.6,
+  },
+});
 
 export default UserProfileActions;

@@ -1,5 +1,6 @@
 import { fetchMe } from "@/features/auth/api/me.api";
 import { useAuthStore } from "@/features/auth/store/auth.store";
+import { useMessagingSocket } from "@/features/messages";
 import { Redirect, Stack } from "expo-router";
 import { useEffect, useRef } from "react";
 
@@ -8,6 +9,8 @@ export default function PrivateLayout() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const setUser = useAuthStore((s) => s.setUser);
   const hasFetchedMeRef = useRef(false);
+
+  useMessagingSocket();
 
   useEffect(() => {
     if (!isAuthenticated || hasFetchedMeRef.current) {

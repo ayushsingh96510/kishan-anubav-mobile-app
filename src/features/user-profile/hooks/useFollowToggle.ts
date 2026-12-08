@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { useAuthStore } from '@/features/auth/store/auth.store';
+
 import { followUser, unfollowUser } from '../api/userProfile.api';
 import type { UserProfileData } from '../types/userProfile.types';
 
@@ -36,8 +38,17 @@ export function useFollowToggle(userId: string) {
         queryClient.setQueryData(queryKey, context.previousData);
       }
     },
+    onSuccess: (_data, currentlyFollowing) => {
+      const { user, setUser } = useAuthStore.getState();
+      if (!user) return;
+      setUser({
+        ...user,
+        followingCount: Math.max(0, (user.followingCount ?? 0) + (currentlyFollowing ? -1 : 1)),
+      });
+    },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey });
+      queryClient.invalidateQueries({ queryKey: ['userProfile'] });
+      queryClient.invalidateQueries({ queryKey: ['connections'] });
     },
   });
 }

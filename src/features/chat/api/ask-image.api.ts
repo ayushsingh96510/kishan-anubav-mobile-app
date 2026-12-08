@@ -16,7 +16,23 @@ export type ImageAnalysisResponse = {
   message?: string;
 };
 
-export async function analyzeImage(imageUri: string): Promise<ImageAnalysisResponse> {
+
+function resolveImageFileMeta(imageUri: string, mimeType?: string): { type: string; ext: string } {
+  const normalizedMime = mimeType?.toLowerCase() === 'image/jpg'
+    ? 'image/jpeg'
+    : mimeType?.toLowerCase();
+
+  if (normalizedMime === 'image/png' || imageUri.toLowerCase().endsWith('.png')) {
+    return { type: 'image/png', ext: 'png' };
+  }
+  if (normalizedMime === 'image/webp' || imageUri.toLowerCase().endsWith('.webp')) {
+    return { type: 'image/webp', ext: 'webp' };
+  }
+
+  return { type: normalizedMime || 'image/jpeg', ext: 'jpg' };
+}
+
+export async function analyzeImage(imageUri: string, mimeType?: string): Promise<ImageAnalysisResponse> {
   const { method, url } = endPoints.AI.IMAGE;
   // const fullUrl = API_BASE_URL + url;
   const fullUrl = envConfig.aiApiBaseUrl + url;
@@ -24,11 +40,12 @@ export async function analyzeImage(imageUri: string): Promise<ImageAnalysisRespo
   // console.log('Analyzing image at ' + fullUrl + ' for chatId:', chatId);
 
   const formData = new FormData();
+  const { type, ext } = resolveImageFileMeta(imageUri, mimeType);
 
   formData.append("file", {
     uri: imageUri,
-    type: "image/jpg",
-    name: `image-${Date.now()}.jpg`,
+    type,
+    name: `image-${Date.now()}.${ext}`,
   } as any);
 
   // formData.append("thread_id", chatId);

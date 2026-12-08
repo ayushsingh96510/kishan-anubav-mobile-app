@@ -76,6 +76,16 @@ export const endPoints = {
       url: "/users/:id/follow",
       method: "DELETE",
     },
+
+    FOLLOWERS: {
+      url: "/users/:id/followers",
+      method: "GET",
+    },
+
+    FOLLOWING: {
+      url: "/users/:id/following",
+      method: "GET",
+    },
   },
 
   POSTS: {
@@ -152,6 +162,25 @@ export const endPoints = {
   LIVEKIT: {
     GENERATE_TOKEN: {
       url: "/voice/session",
+      method: "POST",
+    },
+  },
+
+  CONVERSATIONS: {
+    LIST: {
+      url: "/conversations",
+      method: "GET",
+    },
+    CREATE: {
+      url: "/conversations",
+      method: "POST",
+    },
+    MESSAGES: {
+      url: "/conversations/:id/messages",
+      method: "GET",
+    },
+    SEND: {
+      url: "/conversations/:id/messages",
       method: "POST",
     },
   },

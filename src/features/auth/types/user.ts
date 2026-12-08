@@ -30,6 +30,9 @@ export type AuthUser = {
   district?: string | null;
   isProfileCompleted?: boolean;
   createdAt?: string | null;
+  postsCount?: number;
+  followersCount?: number;
+  followingCount?: number;
 };
 
 export type MeResponse = {
