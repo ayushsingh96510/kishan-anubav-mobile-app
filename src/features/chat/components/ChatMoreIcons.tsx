@@ -1,5 +1,4 @@
 import { Camera, FileHeadphone, Image } from "lucide-react-native";
-import { useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -21,7 +20,6 @@ const ChatInputMoreItems = ({
     onCameraPress,
 }: props) => {
     const insets = useSafeAreaInsets();
-    const [keyboardHeight, setKeyboardHeight] = useState(0);
 
     if (!open) return null;
 
@@ -30,8 +28,8 @@ const ChatInputMoreItems = ({
             style={{
                 position: "absolute",
                 zIndex: 100,
-                flex: 1,
-                bottom: insets.bottom + keyboardHeight + 20,
+                elevation: 8,
+                bottom: insets.bottom + 20,
                 left: insets.left + 10,
             }}
             className="bg-white w-1/2 rounded-3xl p-3 shadow-lg border border-gray-200"

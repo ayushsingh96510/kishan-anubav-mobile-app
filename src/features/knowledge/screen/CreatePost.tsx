@@ -1,4 +1,5 @@
 // app/knowledge/create.tsx
+import InAppCameraModal from '@/components/camera/InAppCameraModal';
 import { useAuthStore } from '@/features/auth/store/auth.store';
 import useTheme from '@/hooks/useTheme'; // Your hook
 import { useCurrentLocation } from '@/shared/hooks/useCurrentLocation';
@@ -62,11 +63,14 @@ export default function CreateKnowledgeScreen() {
     isSubmitting,
     showPickerSheet,
     setShowPickerSheet,
+    showCameraModal,
+    setShowCameraModal,
     errors,
     isValid,
 
     // Actions
     pickImage,
+    handleCameraCapture,
     removeImage,
     reset,
   } = useCreatePost(MAX_IMAGES, MAX_TITLE_LENGTH, MAX_DESCRIPTION_LENGTH);
@@ -196,6 +200,12 @@ export default function CreateKnowledgeScreen() {
           <ActivityIndicator size="large" />
         </View>
       )}
+
+      <InAppCameraModal
+        visible={showCameraModal}
+        onClose={() => setShowCameraModal(false)}
+        onConfirm={handleCameraCapture}
+      />
     </View>
   );
 }
