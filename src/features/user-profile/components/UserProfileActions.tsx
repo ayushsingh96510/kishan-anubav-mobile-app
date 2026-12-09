@@ -83,8 +83,8 @@ const UserProfileActions = ({
           </Text>
         )}
       </TouchableOpacity>
-
-      <TouchableOpacity
+      {/* Hided */}
+      {/* <TouchableOpacity
         style={styles.iconButton}
         activeOpacity={0.8}
         onPress={onShare}
@@ -93,7 +93,7 @@ const UserProfileActions = ({
         accessibilityLabel={t('share')}
       >
         <Share2 size={18} color={theme.text} />
-      </TouchableOpacity>
+      </TouchableOpacity> */}
     </View>
   );
 };

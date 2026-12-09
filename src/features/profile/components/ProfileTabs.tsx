@@ -28,7 +28,8 @@ const ProfileTabs = ({ activeTab, setActiveTab }: ProfileTabsProps) => {
           strokeWidth={activeTab === 'grid' ? 2.5 : 1.5}
         />
       </Pressable>
-      <Pressable
+      {/* hiden temporarily */}
+      {/* <Pressable
         style={[styles.tabItem, activeTab === 'reels' && styles.tabItemActive]}
         onPress={() => setActiveTab('reels')}
       >
@@ -47,7 +48,7 @@ const ProfileTabs = ({ activeTab, setActiveTab }: ProfileTabsProps) => {
           color={activeTab === 'tags' ? theme.text : theme.textMuted}
           strokeWidth={activeTab === 'tags' ? 2.5 : 1.5}
         />
-      </Pressable>
+      </Pressable> */}
     </View>
   );
 };
