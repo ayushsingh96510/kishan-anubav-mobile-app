@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Ellipsis } from 'lucide-react-native';
+// import { Ellipsis } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -71,9 +71,9 @@ export default function AuthorSection({ userId, name, location, district, state,
         </View>
       </Pressable>
 
-      <Pressable style={styles.menu} hitSlop={8}>
+      {/* <Pressable style={styles.menu} hitSlop={8}>
         <Ellipsis size={20} color={theme.textSecondary} />
-      </Pressable>
+      </Pressable> */}
     </View>
   );
 }
@@ -124,8 +124,8 @@ const createStyles = (theme: AppTheme) =>
       fontSize: Typography.caption.fontSize,
       color: theme.textMuted,
     },
-    menu: {
-      padding: Spacing.sm,
-      marginLeft: Spacing.xs,
-    },
+    // menu: {
+    //   padding: Spacing.sm,
+    //   marginLeft: Spacing.xs,
+    // },
   });

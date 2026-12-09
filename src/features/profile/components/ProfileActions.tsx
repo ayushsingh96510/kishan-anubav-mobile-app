@@ -1,7 +1,7 @@
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 import { FontFamily } from '@/constants/fonts';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { User } from 'lucide-react-native';
+// import { User } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -35,14 +35,16 @@ const ProfileActions = ({ onEditPress }: ProfileActionsProps) => {
       >
         <Text style={styles.primaryButtonText} numberOfLines={1}>{t('shareProfile')}</Text>
       </TouchableOpacity>
-      <TouchableOpacity
+
+      {/* hided for now */}
+      {/* <TouchableOpacity
         style={styles.iconButton}
         activeOpacity={0.8}
         accessibilityRole="button"
         accessibilityLabel={t('discoverPeople')}
       >
         <User size={18} color={theme.text} />
-      </TouchableOpacity>
+      </TouchableOpacity> */}
     </View>
   );
 };
