@@ -90,5 +90,23 @@
     "message": "Namaste 🙏 Before sharing your knowledge, please tell us about yourself. Add your name, village, and a photo so the community knows who is behind this wisdom!",
     "goToProfile": "Complete Profile",
     "later": "Later"
+  },
+  "cameraModal": {
+    "title": "Take Photo",
+    "permissionTitle": "Camera Access Required",
+    "permissionMessage": "Allow camera access to capture clear crop or field photos.",
+    "grantPermission": "Allow Camera",
+    "openSettings": "Open Settings",
+    "captureHint": "Align subject in the frame and tap capture",
+    "previewTitle": "Preview Photo",
+    "cropTitle": "Crop Photo",
+    "retake": "Retake",
+    "crop": "Crop",
+    "applyCrop": "Apply Crop",
+    "reset": "Reset",
+    "usePhoto": "Use Photo",
+    "captureFailed": "Could not capture photo. Please try again.",
+    "cropFailed": "Could not crop photo. Please try again.",
+    "cameraError": "Camera could not start. Please try again."
   }
 }
