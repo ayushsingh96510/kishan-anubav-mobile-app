@@ -33,14 +33,3 @@ export function formatDistance(km: number | undefined, unit: string) {
   if (km === undefined) return '';
   return km < 1 ? `${Math.round(km * 1000)} मी` : `${km.toFixed(1)} ${unit}`;
 }
-
-export function formatDate(iso: string | null | undefined, lang: string) {
-  if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString(lang.startsWith('en') ? 'en-IN' : 'hi-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
-}

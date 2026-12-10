@@ -184,4 +184,11 @@ export const endPoints = {
       method: "POST",
     },
   },
+
+    // Kisan Seva Kendra (FastAPI / `api` client)
+  SEVA: {
+    CATEGORIES:      { url: "/api/seva/categories",       method: "GET" },
+    REVERSE_GEOCODE: { url: "/api/seva/reverse-geocode",  method: "GET" },
+    NEARBY:          { url: "/api/seva/nearby",           method: "GET" },
+  },
 };

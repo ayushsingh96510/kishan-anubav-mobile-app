@@ -1,24 +1,21 @@
 import { Colors } from '@/constants/theme';
 import { useLocalSearchParams } from 'expo-router';
-import { CheckCircle2, Clock, Flag, MapPin, Navigation, Phone, SearchX, Share2 } from 'lucide-react-native';
-import { useState } from 'react';
+import { Building2, MapPin, Navigation, Phone, SearchX, Share2 } from 'lucide-react-native';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import ActionButton from '../components/ActionButton';
-import { SampleBadge, VerifiedBadge } from '../components/Badges';
-import ReportSheet from '../components/ReportSheet';
+import { VerifiedBadge } from '../components/Badges';
 import SevaHeader from '../components/SevaHeader';
 import { LoadingState, StateMessage } from '../components/StateMessage';
-import { CATEGORY_ICON } from '../constants';
 import { useCentre } from '../hooks/useSevaQueries';
 import { useSevaStrings } from '../i18n/strings';
-import { formatDate, formatDistance, openDialer, openDirections, shareText } from '../utils/actions';
+import { formatDistance, openDialer, openDirections, shareText } from '../utils/actions';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   const c = Colors.light;
   return (
     <View className="mt-5 rounded-[20px] border bg-white p-4" style={{ borderColor: c.borderLight }}>
-      <Text className="mb-2 text-[13px] font-bold uppercase" style={{ color: c.textMuted, letterSpacing: 0.5 }}>
+      <Text className="mb-2 text-[13px] font-semibold" style={{ color: c.textMuted }}>
         {title}
       </Text>
       {children}
@@ -27,12 +24,18 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function CentreDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id: rawId } = useLocalSearchParams<{ id: string }>();
+  const id = (() => {
+    try {
+      return rawId ? decodeURIComponent(rawId) : rawId;
+    } catch {
+      return rawId;
+    }
+  })();
   const S = useSevaStrings();
   const c = Colors.light;
   const insets = useSafeAreaInsets();
   const { data: centre, isLoading, isError, refetch } = useCentre(id);
-  const [reportOpen, setReportOpen] = useState(false);
 
   if (isLoading) {
     return (
@@ -52,27 +55,20 @@ export default function CentreDetailScreen() {
     );
   }
 
-  const Icon = CATEGORY_ICON[centre.category];
-  const lastVerified = formatDate(centre.lastVerifiedAt, S.lang);
-
   return (
     <SafeAreaView className="flex-1" style={{ backgroundColor: c.background }} edges={['top']}>
-      <SevaHeader title={S.categories[centre.category]} />
+      <SevaHeader title={S.cscCategory} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
         <View className="flex-row items-start gap-3">
           <View className="h-14 w-14 items-center justify-center rounded-full" style={{ backgroundColor: c.primaryMuted }}>
-            <Icon size={26} color={c.primary} />
+            <Building2 size={26} color={c.primary} />
           </View>
           <View className="flex-1">
             <Text className="text-[22px] font-bold" style={{ color: c.onSurface }}>
               {centre.name}
             </Text>
-            <Text className="mt-1 text-[14px]" style={{ color: c.textSecondary }}>
-              {centre.description}
-            </Text>
             <View className="mt-3 flex-row flex-wrap items-center gap-2">
               <VerifiedBadge verified={centre.isVerified} />
-              {centre.isSample ? <SampleBadge /> : null}
               {centre.distance !== undefined ? (
                 <Text className="text-[14px] font-bold" style={{ color: c.secondary }}>
                   {formatDistance(centre.distance, S.km)}
@@ -97,40 +93,13 @@ export default function CentreDetailScreen() {
           </Text>
         </Section>
 
-        <Section title={S.hours}>
-          <View className="flex-row items-center gap-2">
-            <Clock size={18} color={c.primary} />
-            <Text className="flex-1 text-[16px]" style={{ color: centre.openingHours ? c.onSurface : c.textMuted }}>
-              {centre.openingHours ?? S.hoursUnknown}
-            </Text>
-          </View>
-        </Section>
-
-        {centre.services.length ? (
-          <Section title={S.services}>
-            {centre.services.map((s) => (
-              <View key={s} className="mb-2 flex-row items-start gap-2">
-                <CheckCircle2 size={18} color={c.success} style={{ marginTop: 2 }} />
-                <Text className="flex-1 text-[16px]" style={{ color: c.onSurface }}>
-                  {s}
-                </Text>
-              </View>
-            ))}
-          </Section>
-        ) : null}
-
-        <Text className="mt-4 text-[13px]" style={{ color: c.textMuted }}>
-          {S.lastVerified}: {lastVerified ?? S.notVerifiedYet}
-        </Text>
-
-        <View className="mt-4 flex-row gap-2">
+        <View className="mt-5 flex-row">
           <ActionButton
             icon={Share2}
             label={S.share}
             variant="soft"
             onPress={() => shareText(S.shareMsg(centre.name, centre.phone))}
           />
-          <ActionButton icon={Flag} label={S.reportIssue} variant="soft" onPress={() => setReportOpen(true)} />
         </View>
       </ScrollView>
 
@@ -142,8 +111,6 @@ export default function CentreDetailScreen() {
         <ActionButton icon={Phone} label={S.callNow} variant="filled" disabled={!centre.phone} onPress={() => openDialer(centre.phone)} />
         <ActionButton icon={Navigation} label={S.getDirections} onPress={() => openDirections(centre.latitude, centre.longitude)} />
       </View>
-
-      <ReportSheet visible={reportOpen} onClose={() => setReportOpen(false)} centreId={centre.id} />
     </SafeAreaView>
   );
 }
